@@ -441,11 +441,141 @@ button { cursor: pointer; }
     .week b { width: 30px; height: 30px; }
   }
 }
+/* 화면별 작업 영역 */
+:root { --ink:#192f2c; --muted:#62726e; --soft:#f0f5f3; --line:#dfe8e4; --peach:#e5f4ee; --orange:#146757; --rust:#146757; --orange-light:#a1d9c5; }
+body { background:#f5f8f7; letter-spacing:-.025em; padding-top:0; }
+.site-nav { padding:18px 0; border-bottom:1px solid var(--line); margin-bottom:32px; }
+.site-name { display:inline-flex; gap:10px; align-items:center; }
+.site-nav ul { background:transparent; padding:0; }
+.site-nav a[aria-current] { background:#dcefe8; color:#125b4b; }
+.site-nav li a { border-radius:10px; font-weight:600; font-size:15px; }
+.site-nav li a:hover { background:#e7f0ec; }
+h1 { letter-spacing:-.055em; }
+h1:focus { outline:none; }
+#view-calendar h1, #view-timer h1, #view-todo h1 { font-size:30px; margin:0 0 20px; }
+#view-home { padding-top:5vh; }
+#view-home .card, #view-timer .timer, #view-calendar .panel, #view-todo :is(.add,.list-panel,#stats-options) {
+  background:white; border:1px solid var(--line); border-radius:18px; box-shadow:0 4px 14px #24483906;
+}
+#view-home .card { transition:transform .15s,border-color .15s; }
+#view-home .card:hover { transform:translateY(-3px); }
+#view-home .card svg { width:52px; height:52px; padding:12px; background:#e1f4ec; border-radius:16px; }
+#view-home .card:nth-child(2) svg { background:#fff1dd; stroke:#995920; }
+#view-home .card:nth-child(3) svg { background:#eaf0ff; stroke:#4361aa; }
+#view-home .card .status { font-size:14px; }
+summary { display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--rust); font-size:14px; font-weight:600; list-style:none; min-height:34px; }
+summary::-webkit-details-marker { display:none; }
+summary:after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:rotate(45deg); margin:-3px 4px 0 3px; }
+details[open]>summary:after { transform:rotate(225deg); margin-top:4px; }
+summary:hover { color:#0a4239; }
+#view-calendar {
+  .planner { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(330px,1fr); gap:20px; align-items:start; }
+  .panel { min-width:0; padding:21px; }
+  .panel h2 { font-size:20px; }
+  .toolbar { gap:4px; }
+  .toolbar button { border-color:var(--line); padding:5px 12px; }
+  .toolbar h2 { min-width:134px; }
+  .weekdays { font-size:13px; margin-bottom:10px; }
+  .day { min-height:76px; padding:4px; border:1px solid transparent; border-radius:9px; background:#f7f9f8; font-size:14px; }
+  .day:hover { background:#edf4f1; }
+  .day.selected { background:#eef9f4; border-color:#34866e; box-shadow:inset 0 0 0 .5px #34866e; }
+  .day .number { width:24px; height:24px; line-height:24px; }
+  .day .tag,.day .progress,.day .minutes { font-size:12px; }
+  .key { display:flex; gap:12px; font-size:13px; margin-top:14px; }
+  .key-tasks { color:#355787; }
+  .key-focus { color:#26664e; }
+  .day-summary { display:grid; grid-template-columns:1fr auto; margin:16px 0; gap:20px 4px; }
+  #day-count { grid-column:1/-1; grid-row:2; border-top:1px solid var(--line); padding-top:18px; }
+  #day-time { justify-self:start; padding:5px 10px; border-radius:8px; font-size:14px; }
+  .day-summary a { font-size:14px; text-decoration:none; color:var(--rust); }
+  summary { background:var(--soft); border-radius:9px; padding:8px 12px; justify-content:center; }
+  summary:before { content:"+"; font-size:19px; line-height:1; }
+  summary:after { content:none; }
+  details[open] summary:before { content:"−"; }
+  h3 { border-top:1px solid var(--line); padding-top:18px; margin-top:22px; font-size:16px; }
+  #event-list { margin:4px 0 12px; font-size:14px; }
+  #event-list li { border:0; gap:6px; }
+  #event-list button { font-size:13px; padding:4px 6px; }
+  #day-tasks { margin-bottom:10px; font-size:15px; }
+  #day-form, #event-form { padding:12px 0 0; border:none; margin:0; font-size:14px; }
+  #event-form { display:grid; grid-template-columns:auto minmax(0,1fr); }
+  #title { min-width:0; width:100%; }
+  #submit { grid-column:1/-1; }
+  #cancel { grid-column:1/-1; }
+  button.primary { background:var(--rust); border-radius:9px; min-height:40px; }
+}
+#view-timer {
+  max-width:540px;
+  h1 { margin-bottom:6px; }
+  .intro { font-size:16px; margin-bottom:22px; }
+  .timer { padding:30px 38px 24px; --timer-color:var(--rust); }
+  .timer[data-mode="break"] { --timer-color:#945421; }
+  .timer-modes { max-width:240px; margin:auto; background:var(--soft); padding:4px; border-radius:12px; }
+  .timer-modes button { border:0; background:none; min-height:36px; font-size:15px; }
+  .timer-time { font-size:clamp(56px,16vw,104px); margin:36px auto 24px; letter-spacing:-.045em; }
+  .timer-track { height:6px; }
+  .timer-message { margin:10px 0; font-size:15px; color:var(--muted); }
+  .timer-buttons button { min-height:50px; font-weight:600; }
+  #time-options { margin-top:18px; }
+  #time-options summary { justify-content:center; color:var(--muted); }
+  .timer-settings { margin-top:12px; justify-content:center; min-width:0; }
+  .timer-today { display:flex; align-items:center; justify-content:space-between; margin-top:16px; font-size:15px; }
+}
+#view-todo {
+  .title { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { margin:0; }
+  #summary { font-size:15px; }
+  .add { padding:18px 20px 10px; margin-bottom:16px; }
+  #todo-input { border-radius:10px; background:var(--soft); }
+  .primary { border-radius:10px; background:var(--rust); min-width:82px; }
+  .primary:hover { background:#0c5546; }
+  .add-options { display:grid; grid-template-columns:1fr auto; margin-top:6px; }
+  .add-options details[open] { grid-column:1/-1; margin-bottom:10px; }
+  .add-options details[open] summary { justify-content:start; }
+  #task-help summary { font-weight:400; color:var(--muted); }
+  #task-help summary span { display:grid; place-items:center; width:17px; height:17px; font-size:12px; border:1px solid; border-radius:50%; }
+  .list-panel { padding:20px; }
+  .tabs { padding:0; background:none; flex-wrap:wrap; gap:4px; }
+  .tabs button { min-height:36px; font-size:14px; border-radius:9px; padding:4px 12px; color:var(--muted); }
+  .tabs button:hover { background:var(--soft); }
+  .tabs button[aria-pressed=true] { background:#def0e9; color:#115646; }
+  .tabs button[aria-pressed=true] span { color:inherit; }
+  .search { width:236px; padding:2px 8px 2px 14px; border-radius:10px; }
+  #search { min-height:36px; font-size:14px; }
+  .options { margin:10px 0 14px; }
+  #sort { min-height:34px; padding:4px 8px; font-size:14px; border-color:var(--line); border-radius:8px; }
+  .table th { background:#f7f9f8; }
+  .table td:nth-child(3) { width:18%; }
+  .table-foot { margin:12px 0 0; min-height:28px; font-size:14px; }
+  .selected { border-radius:12px; margin-top:14px; }
+  #stats-options { margin-top:16px; padding:12px 20px; }
+  #stats-options summary { font-size:16px; color:var(--ink); justify-content:space-between; }
+  .stats { margin:14px 0 8px; }
+  .stats .panel { background:var(--soft); border-radius:12px; }
+  .week b { background:#fff; }
+  .week .active b { background:var(--rust); }
+}
+@media(max-width:940px) {
+  #view-calendar .planner { grid-template-columns:1fr; gap:0; }
+  #view-todo .toolbar { flex-direction:column; align-items:stretch; }
+  #view-todo .search { width:auto; }
+}
+@media(max-width:720px) {
+  #view-calendar .panel, #view-todo .list-panel, #view-timer .timer { padding:12px; }
+  #view-calendar .day { padding:2px; min-height:64px; }
+  #view-calendar .day .compact { font-size:10px; }
+  #view-calendar .toolbar h2 { min-width:0; font-size:16px; }
+  #view-todo .table td:nth-child(3) { width:auto; }
+  #view-todo .stats .panel { padding:12px; }
+  #view-todo .week { gap:2px; }
+}
+#view-todo .stats .panel-head { flex-wrap:wrap; gap:4px 12px; } #view-todo .stats .panel-head p { white-space:nowrap; font-size:14px; }
+
 </style>
 </head>
 <body>
 <nav class="site-nav" aria-label="메뉴">
-  <a class="site-name" href="#home">공부 도우미</a>
+  <a class="site-name" href="#home"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#146757"/><path d="M6 9q5-1 9 2v13q-4-3-9-2zm20 0q-5-1-9 2v13q4-3 9-2z" fill="#f5faf6"/><circle cx="22" cy="7" r="3" fill="#ffce77"/></svg>공부 도우미</a>
   <ul>
     <li><a href="#home">홈</a></li>
     <li><a href="#calendar">캘린더</a></li>
@@ -485,7 +615,7 @@ button { cursor: pointer; }
 <main id="view-calendar" hidden>
   <h1 tabindex="-1">캘린더</h1>
 
-    <section class="panel" aria-label="월별 달력">
+    <div class="planner"><section class="panel" aria-label="월별 달력">
       <div class="toolbar">
         <button type="button" id="prev" aria-label="이전 달">&lt;</button>
         <h2 id="month" aria-live="polite"></h2>
@@ -496,7 +626,7 @@ button { cursor: pointer; }
         <span class="sunday">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="saturday">토</span>
       </div>
       <div class="days" id="days"></div>
-      <p class="muted" style="margin-top:12px;font-size:13px">✓ 완료한 할 일 / 마감일이 있는 할 일 · 초록색은 집중 시간</p>
+      <p class="key"><span class="key-tasks">✓ 완료 / 전체</span>　<span class="key-focus">● 집중 시간</span></p>
     </section>
 
     <section class="panel" aria-labelledby="selected-date">
@@ -507,13 +637,13 @@ button { cursor: pointer; }
         <a href="#timer">타이머 열기 →</a>
       </div>
       <ul id="day-tasks"></ul>
-      <form id="day-form">
+      <details id="new-task"><summary>할 일 추가</summary><form id="day-form">
         <input id="day-input" aria-label="선택한 날짜의 할 일" placeholder="이날까지 할 일" maxlength="200" required>
         <button class="primary">할 일 추가</button>
-      </form>
+      </form></details>
       <h3>일정</h3>
       <ul id="event-list"></ul>
-      <form id="event-form">
+      <details id="new-event"><summary>일정 추가</summary><form id="event-form">
         <select id="type" aria-label="일정 종류">
           <option value="exam">시험</option>
           <option value="task">과제</option>
@@ -522,9 +652,9 @@ button { cursor: pointer; }
         <input id="title" type="text" maxlength="50" placeholder="일정 제목" aria-label="일정 제목" autocomplete="off">
         <button type="submit" class="primary" id="submit">추가</button>
         <button type="button" id="cancel" hidden>취소</button>
-      </form>
+      </form></details>
       <p id="message" role="alert"></p>
-    </section>
+    </section></div>
 </main>
 
 <main id="view-timer" hidden>
@@ -546,10 +676,10 @@ button { cursor: pointer; }
       <button type="button" id="timer-reset">초기화</button>
     </div>
 
-    <fieldset class="timer-settings" id="timer-settings">
+    <details id="time-options"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg> 시간 설정</summary><fieldset class="timer-settings" id="timer-settings">
       <label>집중 <input type="number" id="timer-focus-min" min="1" max="180" value="25"> 분</label>
       <label>휴식 <input type="number" id="timer-break-min" min="1" max="180" value="5"> 분</label>
-    </fieldset>
+    </fieldset></details>
 
     <p class="timer-today">오늘 공부 시간 <strong id="timer-today">0분</strong></p>
   </section>
@@ -568,17 +698,17 @@ button { cursor: pointer; }
                aria-label="새 할 일" aria-describedby="add-hint">
         <button type="submit" class="primary">추가</button>
       </div>
-      <div class="fields">
+      <div class="add-options"><details id="task-options"><summary>상세 옵션</summary><div class="fields">
         <label>마감일 <input id="add-due" type="date"></label>
         <label>중요도 <select id="add-priority"></select></label>
         <label>과목 <input id="add-subject" type="text" maxlength="20" list="subject-options" autocomplete="off" placeholder="없음"></label>
         <label>반복 <select id="add-repeat"></select></label>
-      </div>
-      <p class="hint" id="add-hint">내일, 금요일까지, 12/30, 매주 월요일, #과목, !높음처럼 적으면 위 칸이 저절로 채워져요.</p>
+      </div></details>
+      <details id="task-help"><summary><span aria-hidden="true">?</span> 입력 도움말</summary><p class="hint" id="add-hint">내일, 금요일까지, 12/30, 매주 월요일, #과목, !높음처럼 적으면 상세 옵션이 저절로 채워져요.</p></details></div>
     </form>
     <datalist id="subject-options"></datalist>
 
-    <div class="toolbar">
+    <section class="list-panel" aria-label="할 일 목록"><div class="toolbar">
       <div class="tabs" id="views" role="group" aria-label="보기"></div>
       <label class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
@@ -609,9 +739,9 @@ button { cursor: pointer; }
     <div class="table-foot">
       <p class="muted" id="showing"></p>
       <div id="bulk"></div>
-    </div>
+    </div></section>
 
-    <div class="stats">
+    <details id="stats-options"><summary>진행 현황과 최근 7일 기록</summary><div class="stats">
       <section class="panel">
         <div class="panel-head"><h2>진행 현황</h2><p class="muted" id="total"></p></div>
         <div class="bar" id="bar" aria-hidden="true"></div>
@@ -621,7 +751,7 @@ button { cursor: pointer; }
         <div class="panel-head"><h2 id="streak"></h2><p class="muted">최근 7일</p></div>
         <ol class="week" id="week"></ol>
       </section>
-    </div>
+    </div></details>
 
 
   <dialog id="detail" aria-label="할 일 자세히"></dialog>
@@ -751,7 +881,8 @@ const calendar = (function () {
     if (!input.value.trim()) return input.focus();
     createTask({text: input.value.trim(), due: selected});
     input.value = "";
-    input.focus();
+    $("new-task").open = false;
+    $("new-task").querySelector("summary").focus();
   });
 
   function renderCalendar() {
@@ -845,6 +976,7 @@ const calendar = (function () {
   }
 
   function resetForm() {
+    $("new-event").open = false;
     editingId = null;
     $("event-form").reset();
     $("submit").textContent = "추가";
@@ -853,6 +985,8 @@ const calendar = (function () {
   }
 
   function selectDate(key) {
+    $("new-task").open = false;
+    $("day-input").value = "";
     selected = key;
     resetForm();
     render();
@@ -869,6 +1003,7 @@ const calendar = (function () {
   }
 
   function startEdit(event) {
+    $("new-event").open = true;
     editingId = event.id;
     $("type").value = TYPES[event.type] ? event.type : "etc";
     $("title").value = event.title;
