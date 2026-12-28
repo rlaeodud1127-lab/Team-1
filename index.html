@@ -172,6 +172,22 @@ button { cursor: pointer; }
   #title { flex: 1; min-width: 160px; }
   #message { margin: 8px 0 0; color: #8f2a23; }
   #message:empty { display: none; }
+  .progress, .minutes { font-size: 13px; font-weight: 600; color: #2f6b55; }
+  .progress { margin-top: auto; color: #355787; }
+  .minutes { background: #e2f3ea; border-radius: 4px; padding: 0 4px; }
+  .day-summary { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0; }
+  .day-summary a { margin-left: auto; color: #2f6b55; font-weight: bold; }
+  #day-tasks label { display: flex; align-items: center; gap: 8px; padding: 6px 0; overflow-wrap: anywhere; cursor: pointer; }
+  #day-tasks input { width: 18px; height: 18px; flex: none; accent-color: #2f6b55; }
+  #day-tasks input:checked + span { text-decoration: line-through; color: #52625c; }
+  #day-input { min-width: 0; flex: 1; }
+  #day-form { padding: 12px 0 20px; border-bottom: 1px solid #d5dfda; margin-bottom: 16px; }
+  .compact { display: none; }
+  @media (max-width: 720px) {
+    .wide { display: none; }
+    .compact { display: inline; }
+    .progress, .minutes { font-size: 11px; padding: 0; overflow-wrap: anywhere; }
+  }
   [hidden] { display: none; }
 
   @media (max-width: 720px) {
@@ -480,10 +496,22 @@ button { cursor: pointer; }
         <span class="sunday">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="saturday">토</span>
       </div>
       <div class="days" id="days"></div>
+      <p class="muted" style="margin-top:12px;font-size:13px">✓ 완료한 할 일 / 마감일이 있는 할 일 · 초록색은 집중 시간</p>
     </section>
 
     <section class="panel" aria-labelledby="selected-date">
       <h2 id="selected-date"></h2>
+      <div class="day-summary">
+        <strong id="day-count"></strong>
+        <span id="day-time" class="minutes"></span>
+        <a href="#timer">타이머 열기 →</a>
+      </div>
+      <ul id="day-tasks"></ul>
+      <form id="day-form">
+        <input id="day-input" aria-label="선택한 날짜의 할 일" placeholder="이날까지 할 일" maxlength="200" required>
+        <button class="primary">할 일 추가</button>
+      </form>
+      <h3>일정</h3>
       <ul id="event-list"></ul>
       <form id="event-form">
         <select id="type" aria-label="일정 종류">
@@ -626,7 +654,7 @@ showPage();
 
 <!-- 캘린더 -->
 <script>
-(function () {
+const calendar = (function () {
   const STORAGE_KEY = "study-helper-calendar";
   const TYPES = { exam: "시험", task: "과제", etc: "기타" };
   const MAX_TAGS = 2; // 달력 한 칸에 보여줄 일정 수
@@ -684,6 +712,48 @@ showPage();
     return createElement("span", "tag " + type, text || TYPES[type]);
   }
 
+  const tasksByDate = new Map();
+  const minutesByDate = new Map();
+  let toggleTask;
+  let createTask;
+
+  function duration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    return hours ? hours + "시간 " + minutes % 60 + "분" : minutes + "분";
+  }
+
+  function renderProgress() {
+    const tasks = tasksByDate.get(selected) || [];
+    $("day-count").textContent = "할 일 " + tasks.filter(task => task.done).length + "/" + tasks.length + " 완료";
+    $("day-time").textContent = "집중 " + duration(minutesByDate.get(selected) || 0);
+    const list = $("day-tasks");
+    const focused = list.contains(document.activeElement) ? document.activeElement.value : null;
+    list.replaceChildren();
+    for (const task of tasks) {
+      const row = document.createElement("li");
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.value = task.id;
+      check.checked = task.done;
+      check.addEventListener("change", () => toggleTask(task));
+      const prefix = task.subject ? "#" + task.subject + " · " : "";
+      label.append(check, createElement("span", "", prefix + task.text));
+      row.append(label);
+      list.append(row);
+      if (focused === check.value) check.focus({preventScroll: true});
+    }
+  }
+
+  $("day-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = $("day-input");
+    if (!input.value.trim()) return input.focus();
+    createTask({text: input.value.trim(), due: selected});
+    input.value = "";
+    input.focus();
+  });
+
   function renderCalendar() {
     $("month").textContent = viewYear + "년 " + (viewMonth + 1) + "월";
     const days = $("days");
@@ -708,7 +778,10 @@ showPage();
       }
       cell.classList.toggle("selected", key === selected);
       cell.setAttribute("aria-pressed", String(key === selected));
-      cell.setAttribute("aria-label", (viewMonth + 1) + "월 " + day + "일, 일정 " + dayEvents.length + "개");
+      const tasks = tasksByDate.get(key) || [];
+      const done = tasks.filter(task => task.done).length;
+      const minutes = minutesByDate.get(key) || 0;
+      cell.setAttribute("aria-label", `${viewMonth + 1}월 ${day}일, 일정 ${dayEvents.length}개, 할 일 ${tasks.length}개 중 ${done}개 완료, 집중 ${duration(minutes)}`);
 
       const number = createElement("span", "number", day);
       if (date.getDay() === 0) number.classList.add("sunday");
@@ -722,6 +795,17 @@ showPage();
         cell.append(createElement("span", "more", "+" + (dayEvents.length - MAX_TAGS)));
       }
 
+      if (tasks.length) {
+        const progress = createElement("span", "progress", "✓ " + done + "/" + tasks.length);
+        progress.title = tasks.map(task => (task.done ? "✓ " : "□ ") + task.text).join("\n");
+        cell.append(progress);
+      }
+      if (minutes) {
+        const time = createElement("span", "minutes", "");
+        time.append(createElement("span", "wide", duration(minutes)),
+                    createElement("span", "compact", minutes + "분"));
+        cell.append(time);
+      }
       cell.addEventListener("click", function () { selectDate(key); });
       days.append(cell);
     }
@@ -731,7 +815,7 @@ showPage();
     const parts = selected.split("-").map(Number);
     $("selected-date").textContent =
       new Date(parts[0], parts[1] - 1, parts[2])
-        .toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" }) + " 일정";
+        .toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 
     const list = $("event-list");
     list.replaceChildren();
@@ -756,6 +840,7 @@ showPage();
 
   function render() {
     renderCalendar();
+    renderProgress();
     renderEvents();
   }
 
@@ -780,7 +865,7 @@ showPage();
     const date = new Date(viewYear, viewMonth + amount, 1);
     viewYear = date.getFullYear();
     viewMonth = date.getMonth();
-    renderCalendar();
+    selectDate(toKey(date));
   }
 
   function startEdit(event) {
@@ -836,6 +921,31 @@ showPage();
   });
 
   render();
+  return {
+    connectTasks(add, toggle) {
+      createTask = add;
+      toggleTask = toggle;
+    },
+    updateTasks(tasks) {
+      tasksByDate.clear();
+      for (const task of tasks) {
+        if (!task.due) continue;
+        if (!tasksByDate.has(task.due)) tasksByDate.set(task.due, []);
+        tasksByDate.get(task.due).push(task);
+      }
+      renderCalendar();
+      renderProgress();
+    },
+    updateRecords(records) {
+      minutesByDate.clear();
+      for (const record of records) {
+        if (!record || !Number.isFinite(record.minutes) || record.minutes <= 0) continue;
+        minutesByDate.set(record.date, (minutesByDate.get(record.date) || 0) + record.minutes);
+      }
+      renderCalendar();
+      $("day-time").textContent = "집중 " + duration(minutesByDate.get(selected) || 0);
+    }
+  };
 })();
 </script>
 
@@ -878,7 +988,9 @@ showPage();
   }
 
   function addRecord(record) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...getRecords(), record]));
+    const records = [...getRecords(), record];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    calendar.updateRecords(records);
   }
 
   // ── 진행 상태 저장 ──────────────────────
@@ -1036,7 +1148,14 @@ showPage();
   $("timer-focus-min").addEventListener("change", (e) => changeMinutes("focus", e.target));
   $("timer-break-min").addEventListener("change", (e) => changeMinutes("break", e.target));
   // 다른 탭에서 타이머를 조작하면 이 탭도 맞춥니다.
-  window.addEventListener("storage", (e) => { if (e.key === STATE_KEY) restoreState(); });
+  window.addEventListener("storage", (e) => {
+    if (e.key === STATE_KEY) restoreState();
+    if (!e.key || e.key === STORAGE_KEY) {
+      calendar.updateRecords(getRecords());
+      render();
+    }
+  });
+  calendar.updateRecords(getRecords());
   restoreState();
 })();
 </script>
@@ -1139,6 +1258,7 @@ showPage();
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
     localStorage.setItem(LOG_KEY, JSON.stringify(doneLog));
+    calendar.updateTasks(todos);
   }
 
   // ---------- 입력한 문장에서 날짜, 과목, 중요도, 반복 읽기 ----------
@@ -1303,6 +1423,7 @@ showPage();
       if (event.key && event.key !== STORAGE_KEY && event.key !== LOG_KEY) return;
       todos = readTodos();
       doneLog = readJson(LOG_KEY, {});
+      calendar.updateTasks(todos);
       onChange();
     });
     document.addEventListener("visibilitychange", function () {
@@ -1811,6 +1932,16 @@ showPage();
     render();
   });
 
+  calendar.connectTasks(values => {
+    hideToast();
+    addTodo(values);
+    render();
+  }, task => {
+    hideToast();
+    toggleDone(task);
+    render();
+  });
+  calendar.updateTasks(todos);
   fillSelect(fields.priority, PRIORITIES, PRIORITY_ORDER);
   fillSelect(fields.repeat, REPEATS, Object.keys(REPEATS));
   fillFields();
