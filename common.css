@@ -1,0 +1,116 @@
+/* 모든 화면이 함께 쓰는 색, 글꼴, 메뉴, 버튼 */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+  --ink: #1d1613;
+  --muted: #6f6761;
+  --line: #ebe7e1;
+  --soft: #f6f4f0;
+  --peach: #faebdd;
+  --orange: #d9783b;
+  --orange-light: #efb583;
+  --rust: #9c4a1e;
+  --red: #b3321f;
+  --green: #35855a;
+  --gold: #b8902a;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 24px 72px;
+  background: #fff;
+  color: var(--ink);
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+main, .site-nav { max-width: 1040px; margin: 0 auto; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 34px; line-height: 1.3; }
+h2 { font-size: 18px; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+::placeholder { color: var(--muted); opacity: 1; }
+.muted { color: var(--muted); }
+.late { color: var(--red); }
+
+/* 위쪽 메뉴 */
+.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 44px; }
+.site-name { font-size: 19px; font-weight: 700; text-decoration: none; }
+.site-nav ul { display: flex; gap: 2px; padding: 5px; border-radius: 26px; background: var(--soft); }
+.site-nav li > * { display: block; padding: 7px 16px; border-radius: 20px; color: var(--muted); text-decoration: none; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav a[aria-current] { background: var(--ink); color: #fff; font-weight: 600; }
+.site-nav small { margin-left: 5px; font-size: 12px; }
+
+/* 버튼과 입력 칸 */
+.primary { padding: 10px 22px; border: 0; border-radius: 24px; background: var(--ink); color: #fff; font-weight: 600; }
+.primary:hover { background: #42352e; }
+.text-button { padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--rust); font-weight: 600; }
+.text-button:hover { text-decoration: underline; }
+.text-button.danger { color: var(--muted); font-weight: 400; }
+.text-button.danger:hover { color: var(--red); }
+
+input[type="text"], input[type="search"], input[type="date"], select, textarea {
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid #d8d2ca;
+  border-radius: 12px;
+  background: #fff;
+}
+input[type="checkbox"] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid #a39a91;
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+input[type="checkbox"]:hover { border-color: var(--orange); }
+input[type="checkbox"]:checked { border-color: var(--rust); background: var(--rust); }
+input[type="checkbox"]:checked::after {
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+/* 과목 첫 글자 배지 */
+.badge { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 15px; font-weight: 700; }
+.tint-0 { background: #edebe7; color: #554d47; }
+.tint-1 { background: #f9e3d0; color: #934517; }
+.tint-2 { background: #f5edc8; color: #6d5a0c; }
+.tint-3 { background: #deefe4; color: #23633f; }
+.tint-4 { background: #f7dfdb; color: #96301f; }
+.tint-5 { background: #e2eaf0; color: #35566d; }
+
+/* 최근 7일 기록 */
+.week { display: flex; justify-content: space-between; gap: 6px; max-width: 360px; margin-top: 16px; }
+.week li { color: var(--muted); font-size: 13px; text-align: center; }
+.week b { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 4px; border-radius: 50%; background: #e9e5df; font-size: 14px; }
+.week .active b { background: var(--rust); color: #fff; }
+.week .is-today { color: var(--ink); font-weight: 700; }
+
+@media (max-width: 720px) {
+  body { padding: 16px 16px 56px; }
+  h1 { font-size: 27px; }
+  .site-nav { display: block; margin-bottom: 28px; }
+  .site-nav ul { margin-top: 10px; overflow-x: auto; }
+  .site-nav li { flex: 1 0 auto; text-align: center; }
+  .site-nav li > * { padding: 7px 12px; }
+}

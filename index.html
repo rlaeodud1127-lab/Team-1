@@ -4,91 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공부 도우미</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 72px 24px;
-    background: #f3f6f4;
-    color: #1d2b26;
-    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    line-height: 1.6;
-    word-break: keep-all;
-  }
-  main { max-width: 960px; margin: 0 auto; }
-  .date { margin: 0; color: #2f6b55; font-weight: 600; }
-  h1 { margin: 4px 0 8px; font-size: 44px; line-height: 1.25; }
-  .intro { margin: 0 0 40px; color: #52625c; font-size: 18px; }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .card {
-    display: flex;
-    flex-direction: column;
-    min-height: 230px;
-    padding: 26px;
-    border: 1px solid #d5dfda;
-    border-radius: 14px;
-    background: #fff;
-    color: inherit;
-    text-decoration: none;
-  }
-  .card svg {
-    width: 36px; height: 36px;
-    fill: none; stroke: #2f6b55; stroke-width: 1.8;
-    stroke-linecap: round; stroke-linejoin: round;
-  }
-  .card h2 { margin: 18px 0 4px; font-size: 22px; }
-  .card p { margin: 0 0 18px; color: #52625c; }
-  .status { margin-top: auto; color: #2f6b55; font-weight: 600; }
-  a.card[href]:hover { border-color: #2f6b55; background: #fafdfb; }
-  a.card[href]:focus-visible { outline: 3px solid #2f6b55; outline-offset: 3px; }
-  .card[data-ready="false"] { background: transparent; border-style: dashed; border-color: #b4c3bc; }
-  .card[data-ready="false"] .status { color: #5d6c66; font-weight: 400; }
-  @media (max-width: 720px) {
-    body { padding: 40px 20px; }
-    h1 { font-size: 34px; }
-    .cards { grid-template-columns: 1fr; }
-    .card { min-height: 0; }
-  }
-</style>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="index.css">
 </head>
 <body>
+<nav class="site-nav" data-page="home" aria-label="메뉴"></nav>
 <main>
-  <p class="date" id="today"></p>
-  <h1>공부 도우미</h1>
-  <p class="intro">일정을 정하고, 시간을 재고, 할 일을 하나씩 끝내세요.</p>
+  <header class="hello">
+    <p class="muted" id="date"></p>
+    <h1 id="headline" aria-live="polite"></h1>
+  </header>
 
-  <!-- 기능이 완성되면 해당 카드의 data-ready를 "true"로 바꾸면 링크가 켜집니다. -->
-  <nav class="cards" aria-label="기능">
-    <a class="card" href="calendar.html" data-ready="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      <h2>캘린더</h2>
-      <p>시험과 과제 일정을 확인해요.</p>
-      <span class="status"></span>
-    </a>
-    <a class="card" href="timer.html" data-ready="false">
+  <div class="board">
+    <section class="today">
+      <div class="head">
+        <h2>오늘 할 일</h2>
+        <a class="more" href="todo.html">전체 보기 ›</a>
+      </div>
+      <progress id="progress" value="0" max="1" aria-label="오늘 끝낸 할 일"></progress>
+      <ul id="today-list"></ul>
+      <p class="muted empty" id="today-empty">오늘 할 일이 비어 있어요. 아래에 하나 적어 보세요.</p>
+      <form id="quick-add">
+        <input id="quick-input" type="text" maxlength="200" autocomplete="off"
+               placeholder="예: 영어 단어 30개 #영어" aria-label="오늘 할 일 추가">
+        <button type="submit" class="primary">추가</button>
+      </form>
+    </section>
+
+    <div class="side">
+      <section class="panel">
+        <h2>다가오는 마감</h2>
+        <ul id="upcoming"></ul>
+        <p class="muted" id="upcoming-empty">예정된 마감이 없어요.</p>
+      </section>
+      <section class="panel">
+        <h2 id="streak"></h2>
+        <p class="muted">최근 7일 동안 끝낸 할 일</p>
+        <ol class="week" id="week"></ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="tools" aria-label="공부 도구">
+    <div class="tool" data-tool="calendar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <div><h2>캘린더</h2><p class="muted">시험과 과제 일정을 한눈에 봐요.</p></div>
+    </div>
+    <div class="tool" data-tool="timer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>
-      <h2>타이머</h2>
-      <p>집중할 시간을 정하고 공부해요.</p>
-      <span class="status"></span>
-    </a>
-    <a class="card" href="todo.html" data-ready="false">
+      <div><h2>타이머</h2><p class="muted">시간을 정하고 집중해요.</p></div>
+    </div>
+    <div class="tool" data-tool="todo">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l2 2 3-4M3 13l2 2 3-4M3 20l2 2 3-4M12 6h9M12 13h9M12 20h9"/></svg>
-      <h2>할 일 체크리스트</h2>
-      <p>오늘 할 일을 적고 끝내면 체크해요.</p>
-      <span class="status"></span>
-    </a>
-  </nav>
+      <div><h2>체크리스트</h2><p class="muted">과목별로 나누고 끝까지 챙겨요.</p></div>
+    </div>
+  </section>
 </main>
-<script>
-  document.getElementById("today").textContent =
-    new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
-
-  document.querySelectorAll(".card").forEach(function (card) {
-    const ready = card.dataset.ready === "true";
-    card.querySelector(".status").textContent = ready ? "열기" : "준비 중";
-    if (!ready) card.removeAttribute("href"); // 아직 없는 페이지로 이동하지 않게 함
-  });
-</script>
+<script src="common.js"></script>
+<script src="todo-store.js"></script>
+<script src="index.js"></script>
 </body>
 </html>
